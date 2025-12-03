@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Laporan Temuan – Inspection</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+
+<style>
+    body { font-family: Arial, sans-serif; background:#f5f5f5; padding:20px; }
+    .container { background:#fff; padding:20px; border-radius:10px; max-width:900px; margin:auto; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+    h2 { margin-top:0; }
+    .flex { display:flex; gap:20px; }
+    label { font-weight:bold; }
+    input, textarea, select {
+        width:100%; padding:8px; border-radius:5px; border:1px solid #ccc; margin-top:3px;
+    }
+    table { width:100%; border-collapse: collapse; margin-top:20px; font-size:14px; }
+    table, th, td { border:1px solid #666; }
+    th { background:#eaeaea; padding:6px; }
+    td { padding:6px; vertical-align: top; }
+    .btn { background:#007bff; color:white; padding:10px 15px; border:none; border-radius:5px; cursor:pointer; margin-top:10px; }
+    .btn:hover { background:#005ad1; }
+    .add-btn { background:#28a745; }
+    .add-btn:hover { background:#1e7e34; }
+    img { max-width:120px; border-radius:5px; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Laporan Temuan – Inspection</h2>
+
+<div class="flex">
+    <div style="flex:1;">
+        <label>Tanggal Ditemukan</label>
+        <input type="date" id="tanggal">
+    </div>
+    <div style="flex:1;">
+        <label>Tempat Penemuan</label>
+        <input type="text" id="tempat">
+    </div>
+</div>
+
+<label>Rincian Pekerjaan yang Dilakukan</label>
+<textarea id="rincian" rows="2"></textarea>
+
+<label>Bahaya yang Mungkin Timbul</label>
+<textarea id="bahaya" rows="2"></textarea>
+
+<div class="flex">
+    <div style="flex:1;">
+        <label>Foto Before</label>
+        <input type="file" id="before" accept="image/*">
+    </div>
+    <div style="flex:1;">
+        <label>Foto After</label>
+        <input type="file" id="after" accept="image/*">
+    </div>
+</div>
+
+<button class="btn add-btn" onclick="addRow()">Tambah Ke Tabel</button>
+
+<hr style="margin:20px 0;">
+
+<h3>Data Temuan</h3>
+
+<div id="pdfArea">
+
+    <h2 style="text-align:center;margin-bottom:5px;">DATA TEMUAN INSPECTION</h2>
+    <p style="text-align:center;">PLANT 1</p>
+
+    <table id="tbl">
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>Tempat</th>
+                <th>Rincian Pekerjaan</th>
+                <th>Bahaya</th>
+                <th>Before</th>
+                <th>After</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+</div>
+
+<button class="btn" onclick="generatePDF()">Generate PDF</button>
+</div>
+
+<script>
+let no = 1;
+
+function toBase64(file) {
+    return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+    });
+}
+
+async function addRow() {
+    const tanggal = document.getElementById("tanggal").value;
+    const tempat = document.getElementById("tempat").value;
+    const rincian = document.getElementById("rincian").value;
+    const bahaya = document.getElementById("bahaya").value;
+
+    const beforeFile = document.getElementById("before").files[0];
+    const afterFile = document.getElementById("after").files[0];
+
+    if (!tanggal || !tempat || !rincian || !bahaya) {
+        alert("Semua data harus diisi!");
+        return;
+    }
+
+    let beforeImg = beforeFile ? await toBase64(beforeFile) : "";
+    let afterImg = afterFile ? await toBase64(afterFile) : "";
+
+    const tbody = document.querySelector("#tbl tbody");
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+        <td>${no++}</td>
+        <td>${tanggal}</td>
+        <td>${tempat}</td>
+        <td>${rincian}</td>
+        <td>${bahaya}</td>
+        <td>${beforeImg ? `<img src="${beforeImg}">` : "-"}</td>
+        <td>${afterImg ? `<img src="${afterImg}">` : "-"}</td>
+    `;
+
+    tbody.appendChild(tr);
+
+    document.getElementById("tanggal").value = "";
+    document.getElementById("tempat").value = "";
+    document.getElementById("rincian").value = "";
+    document.getElementById("bahaya").value = "";
+    document.getElementById("before").value = "";
+    document.getElementById("after").value = "";
+}
+
+function generatePDF() {
+    const area = document.getElementById("pdfArea");
+    const opt = {
+        margin: 10,
+        filename: "Laporan-Temuan.pdf",
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+    };
+    html2pdf().from(area).set(opt).save();
+}
+</script>
+
+</body>
+</html>
